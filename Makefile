@@ -10,13 +10,16 @@ LDFLAGS +=
 
 # TODO: Make a hidden folder for tracking updated files. Unity builds can get weird out of date problems if this isn't tracked
 
-.PHONY: all docs c clean v val valgrind
+.PHONY: all docs c clean v val valgrind t test
 
 all: main
 
 main: main.c shared.c substitution.c permutation.c
 	$(CC) $(CFLAGS) main.c -o main
 # ugly but works for now
+
+tests: tests.c shared.c substitution.c permutation.c
+	$(CC) $(CFLAGS) tests.c -o tests
 
 docs:
 	doxygen .Doxyfile
@@ -27,3 +30,7 @@ c clean:
 v val valgrind:
 	$(MAKE) all
 	valgrind --leak-check=yes ./main
+
+t test:
+	$(MAKE) tests
+	valgrind --leak-check=yes ./tests

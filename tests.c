@@ -1,0 +1,92 @@
+/**
+ * @file tests.c
+ * @author Connor Walstrom (walst110@umn.edu)
+ * @brief Test various functions for sanity
+ * @version 0.1
+ * @date 09-18-2025
+ *
+ * @copyright <code>Copyright (c) 2025 Connor Walstrom<br>
+    <br>
+    This program is free software: you can redistribute it and/or modify<br>
+    it under the terms of the GNU General Public License as published by<br>
+    the Free Software Foundation, either version 3 of the License, or <br>
+    (at your option) any later version.<br>
+    <br>
+    This program is distributed in the hope that it will be useful,<br>
+    but WITHOUT ANY WARRANTY; without even the implied warranty of<br>
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the<br>
+    GNU General Public License for more details.<br>
+    <br>
+    You should have received a copy of the GNU General Public License<br>
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+    </code>
+ *
+ */
+
+#include "shared.c"
+#include "substitution.c"
+#include "permutation.c"
+
+#include <stdio.h>
+
+void test_enpad(void) {
+    const char * const TESTINGSTR = "This is a test string";
+    const int NEWLENGTH = 50;
+    char *padded = enpad(TESTINGSTR, strlen(TESTINGSTR), NEWLENGTH);
+
+    if(!padded) error(1, errno, "<test_enpad> FAIL: Could not create padded string");
+    if(strlen(padded) != NEWLENGTH) error(1, EINVAL, "<test_enpad> FAIL: padded string length incorrect. Expected: 100. Got: %ld", strlen(padded));
+
+printf("<test_enpad> unpadded string: \"%s\"\n<test_enpad> padded string: \"%s\"\n\n", TESTINGSTR, padded);
+    free(padded);
+
+    // Do it again, but at the edge of the bound
+    padded = enpad(TESTINGSTR, strlen(TESTINGSTR), strlen(TESTINGSTR) + 1);
+
+    if(!padded) error(1, errno, "<test_enpad> FAIL: Could not create padded string");
+    if(strlen(padded) != (strlen(TESTINGSTR) + 1)) error(1, EINVAL, "<test_enpad> FAIL: padded string length incorrect. Expected: 100. Got: %ld", strlen(padded));
+
+    printf("<test_enpad> unpadded string: \"%s\"\n<test_enpad> padded string: \"%s\"\n\n", TESTINGSTR, padded);
+    free(padded);
+
+    padded = enpad(TESTINGSTR, strlen(TESTINGSTR), 0);
+    if(padded) error(1, EINVAL, "<test_enpad> FAIL: managed to get padded string that shouldn't have been possible");
+
+    padded = enpad(TESTINGSTR, strlen(TESTINGSTR), strlen(TESTINGSTR));
+    if(padded) error(1, EINVAL, "<test_enpad> FAIL: managed to get padded string that shouldn't have been possible");
+
+    return;
+}
+
+void test_unpad(void) {
+    const char * const PADDEDSTR = "This is a test stringXYYYYYYYYYYYYYYYYYYYYYYYYYYYY";
+    const char * const UNPADDED = "This is a test string";
+
+    char *depadded = unpad(PADDEDSTR, strlen(PADDEDSTR));
+    if(!depadded) ERROR(1, EINVAL, "<test_unpad> FAIL: unpad returned null string", );
+
+    printf("<test_unpad> unpadded string: \"%s\"\n<test_unpad> padded string: \"%s\"\n\n", PADDEDSTR, depadded);
+
+    if(strcmp(depadded, UNPADDED) != 0) error(1, EINVAL, "<test_unpad> FAIL: depadded and unpadded strings are not equal");
+
+    free(depadded);
+    return;
+}
+
+void test_axstrncpy(void) {
+    const char * const TESTSTR = "This is a string";
+    char *res = axstrncpy(TESTSTR, strlen(TESTSTR));
+    if(strcmp(TESTSTR, res) != 0) error(1, EINVAL, "<test_axstrncpy> FAIL: test string \"%s\" and copied string \"%s\" do not match", TESTSTR, res);
+    free(res);
+
+    return;
+}
+
+int main(void) {
+    test_axstrncpy();
+    test_enpad();
+    test_unpad();
+
+
+    return 0;
+}

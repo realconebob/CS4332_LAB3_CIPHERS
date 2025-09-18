@@ -23,12 +23,48 @@
  *
  */
 
+#include <stddef.h>
 #ifndef ___CS4332_LAB3__PERMUTATION_C__17762959412321__
 #define ___CS4332_LAB3__PERMUTATION_C__17762959412321__ 1
 
 #include "shared.c"
 
+char* enpad(const char * const text, size_t textlen, size_t tolength) {
+    // To pad string of n to N, assuming N >= n+1:
+        // Add a trailing X
+        // Add trailing Ys to reach N
+
+    if(!text || tolength < textlen + 1) ERRRET(EINVAL, NULL);
+
+    char *res = xcalloc(tolength + 1, sizeof(*res)); // +1 for null terminator
+    strncpy(res, text, textlen);
+    res[textlen] = 'X';
+    for(int i = textlen + 1; i < tolength; i++)
+        res[i] = 'Y';
+    res[tolength] = '\0';
+    return res;
+}
+
+char* unpad(const char * const padded, size_t paddedlen) {
+    // To unpad a string, find the last 'X' character, and consider that the end of the string
+    if(!padded || paddedlen < 1) ERRRET(EINVAL, NULL);
+
+    int index = paddedlen - 1;
+    for(; index >= 0; index--)
+        if(padded[index] == 'X')
+            break;
+
+    return axstrncpy(padded, index); // Strange off by 1 error here. Probably because of the -- placement
+}
+
 char* columnarEncrypt(int x, int y, const char * const plaintext) {
+    // Create a multidimensional array of char[x][y]
+    // Read y characters one at a time and insert into char[0][0->y-1]
+    // Repeat, incrementing char[x] by 1 each y characters, until array is full
+    // Read characters char[0][0], char[1][0], ..., char[x-1][0] into new string
+    // Repeat, incrementing char[][y] by 1 each x characters, until array is exhausted
+    // Return resultant string
+
     ERRRET(ENOTSUP, NULL); // TODO: Implement
 }
 char* columnarDecrypt(int x, int y, const char * const ciphertext) {
