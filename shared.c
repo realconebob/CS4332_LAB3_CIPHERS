@@ -50,37 +50,7 @@ char* omitNonCapAlpha(const char * const text, size_t len);
     return retval; /* Intentionally not escaped in case this is used in a void function */ \
 } while (0)
 
-#define ERROR(status, errnum, msg, ...) do { \
-    error((status), (errnum), (msg) __VA_ARGS__); \
-    abort(); /* aborting makes gcc happy about non-local exits, as it doesn't recognize error() as a proper exit*/ \
-} while (0)
-
-
-void gError(int status, int errnum, const char * const format, ...) {
-    // I guess I'm just reimplementing error now because gcc is annoying
-    if(!format) ERRRET(EINVAL, );
-
-    char *workingFmt, *tmp = axstrcat(program_invocation_short_name, ": "); // don't lose pointer, must be freed
-    if(!workingFmt) ERROR(1, errno, "<gError> Error: could not make working string");
-    tmp = axstrcat(workingFmt, format);
-    if(!tmp) ERROR(1, errno, "<gError> Error: Could not append to working string");
-    free(workingFmt); // First pointer freed
-    workingFmt = tmp; // Must free later
-
-    va_list ap;
-    va_start(ap, format);
-
-    fflush(stdout);
-    vfprintf(stderr, workingFmt, ap);
-
-    va_end(ap);
-    free(workingFmt); // Second pointer freed. Everything is now good
-
-    if(status == 0)
-        return;
-    exit(status);
-    abort();
-}
+#define ERROR(status, errnum, format, ...) do {error((status), (errnum), (format)__VA_ARGS__); exit((status));} while (0)
 
 void* xcalloc(size_t nmemb, size_t size) {
     void *mem = calloc(nmemb, size);

@@ -116,23 +116,4 @@ char* railfenceDecrypt(const char * const ciphertext) {
     ERRRET(ENOTSUP, NULL); // TODO: Implement
 }
 
-char* atbashEncrypt(const char * const plaintext, size_t len) {
-    // Atbash swaps the first letter of an alphabet with its last, the second for the second last, and so on. Example:
-        // Plaintext Alphabet:      ABCDEFGHIJKLMNOPQRSTUVWXYZ
-        // Ciphertext Alphabet:     ZXYWVUTSRQPONMLKJIHJFEDCBA
-        // atbashEncrypt(THIS IS A STRING) -> JSRH RH Z HJIRMT
-
-    char *sanitized = omitNonCapAlpha(plaintext, len);
-    if(!sanitized) ERRRET(EINVAL, NULL);
-    for(int i = 0; i < strlen(sanitized); i++) {
-        sanitized[i] = (('Z' - 'A') - (sanitized[i] - 'A')) + 'A';
-    }
-    return sanitized;
-}
-
-char* atbashDecrypt(const char * const ciphertext) {
-
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
-}
-
 #endif

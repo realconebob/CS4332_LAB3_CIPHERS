@@ -31,10 +31,6 @@
 
 #include <stdio.h>
 
-void test_gError(void) {
-    error(1, ENOTSUP, "<test_gError> FAIL: Test not implemented");
-}
-
 void test_axstrncpy(void) {
     const char * const TESTSTR = "This is a string";
     char *res = axstrncpy(TESTSTR, strlen(TESTSTR));
@@ -58,7 +54,7 @@ void test_omitNonCapAlpha(void) {
     char *res1 = omitNonCapAlpha(TESTSTR1, strlen(TESTSTR1));
     char *res2 = omitNonCapAlpha(TESTSTR2, strlen(TESTSTR2));
 
-    if(!res1 || !res2) gError(1, EINVAL, "<test_omitNonCapAlpha> FAIL: one or more result strings null: %s%s",
+    if(!res1 || !res2) ERROR(1, EINVAL, "<test_omitNonCapAlpha> FAIL: one or more result strings null: %s%s", ,
         (!res1) ? "res1 " : "",
         (!res2) ? "res2" : ""
     );
