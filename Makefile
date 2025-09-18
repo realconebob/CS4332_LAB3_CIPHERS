@@ -25,7 +25,7 @@ docs:
 	doxygen .Doxyfile
 
 c clean:
-	rm -rvf main $(wildcard *.o) docs
+	rm -rvf main tests docs $(wildcard *.o)
 
 v val valgrind:
 	$(MAKE) all

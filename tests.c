@@ -23,11 +23,58 @@
  *
  */
 
+#define _GNU_SOURCE
+
 #include "shared.c"
 #include "substitution.c"
 #include "permutation.c"
 
 #include <stdio.h>
+
+void test_gError(void) {
+    error(1, ENOTSUP, "<test_gError> FAIL: Test not implemented");
+}
+
+void test_axstrncpy(void) {
+    const char * const TESTSTR = "This is a string";
+    char *res = axstrncpy(TESTSTR, strlen(TESTSTR));
+    if(strcmp(TESTSTR, res) != 0) error(1, EINVAL, "<test_axstrncpy> FAIL: test string \"%s\" and copied string \"%s\" do not match", TESTSTR, res);
+    free(res);
+
+    return;
+}
+
+void test_axstrcat(void) {
+    error(1, ENOTSUP, "<test_axstrcat> FAIL: Test not implemented");
+}
+
+void test_omitNonCapAlpha(void) {
+    const char
+        * const TESTSTR1 = "STRING WITH NON-ALPHA CHARS IN IT",
+        * const TESTSTR2 = "a STRING WITH some nonCAPITALIZED LETTERS",
+        * const RESSTR1 = "STRINGWITHNONALPHACHARSINIT",
+        * const RESSTR2 = "STRINGWITHCAPITALIZEDLETTERS";
+
+    char *res1 = omitNonCapAlpha(TESTSTR1, strlen(TESTSTR1));
+    char *res2 = omitNonCapAlpha(TESTSTR2, strlen(TESTSTR2));
+
+    if(!res1 || !res2) gError(1, EINVAL, "<test_omitNonCapAlpha> FAIL: one or more result strings null: %s%s",
+        (!res1) ? "res1 " : "",
+        (!res2) ? "res2" : ""
+    );
+
+    if(strcmp(RESSTR1, res1) != 0) error(1, EINVAL, "<test_omitNonCapAlpha> FAIL: res1 string \"%s\" does not match expected string \"%s\"", res1, RESSTR1);
+    if(strcmp(RESSTR2, res2) != 0) error(1, EINVAL, "<test_omitNonCapAlpha> FAIL: res2 string \"%s\" does not match expected string \"%s\"", res2, RESSTR2);
+
+
+    free(res1);
+    free(res2);
+    return;
+}
+
+void test_capitalizeString(void) {
+    error(1, ENOTSUP, "<test_capitalizeString> FAIL: Test not implemented");
+}
 
 void test_enpad(void) {
     const char * const TESTINGSTR = "This is a test string";
@@ -73,20 +120,36 @@ void test_unpad(void) {
     return;
 }
 
-void test_axstrncpy(void) {
-    const char * const TESTSTR = "This is a string";
-    char *res = axstrncpy(TESTSTR, strlen(TESTSTR));
-    if(strcmp(TESTSTR, res) != 0) error(1, EINVAL, "<test_axstrncpy> FAIL: test string \"%s\" and copied string \"%s\" do not match", TESTSTR, res);
-    free(res);
+void test_railfenceEncrypt(void) {
+    error(1, ENOTSUP, "<test_railfenceEncrypt> FAIL: Test not implemented");
+    return;
+}
 
+void test_atbashEncrypt(void) {
+    error(1, ENOTSUP, "<test_atbashEncrypt> FAIL: Test not implemented");
+    return;
+}
+
+void test_atbashDecrypt(void) {
+    error(1, ENOTSUP, "<test_atbashDecrypt> FAIL: Test not implemented");
     return;
 }
 
 int main(void) {
+    // General / shared string functions
     test_axstrncpy();
+    test_axstrcat();
+
+    // Input specific string functions
+    test_omitNonCapAlpha();
+    test_capitalizeString();
+
+    // Crypto functions
     test_enpad();
     test_unpad();
-
+    test_railfenceEncrypt();
+    test_atbashEncrypt();
+    test_atbashDecrypt();
 
     return 0;
 }

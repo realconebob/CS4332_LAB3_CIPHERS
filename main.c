@@ -22,11 +22,33 @@
  *
  */
 
+#define _GNU_SOURCE
+
 #include "shared.c"
 #include "permutation.c"
 #include "substitution.c"
 
-int main(void /* This will be replaced eventually */) {
+#include <stdio.h>
 
-	return 0;
+// Simple product cipher
+int easymode() {
+    printf("Easy mode\n");
+    ERRRET(ENOTSUP, 1);
+}
+
+// Multi-round product cipher
+int hardmode() {
+    printf("Hard mode\n");
+    ERRRET(ENOTSUP, 1);
+}
+
+int main(void /* This will be replaced eventually */) {
+    int retval = 0;
+    #if defined HARDMODE
+        retval = hardmode();
+    #else
+        retval = easymode();
+    #endif
+
+    return retval;
 }

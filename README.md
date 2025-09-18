@@ -26,3 +26,49 @@ If your code meets all the requirements, you’ll get full extra credit which wi
 
 Push your code into <https://github.umn.edu/> and add TA and instructor as a collaborator. If you don’t know how to use git, please follow the instructions in this document:
 When you push your code and it is ready to be graded, please email your TA.
+
+# Project Notes
+
+## BUILDING
+
+Because of my use of GNU macros, this can only build with a system that supports them. I'm running this on linux mint. Here's my `/etc/os-release`:
+
+```text
+NAME="Linux Mint"
+VERSION="21.3 (Virginia)"
+ID=linuxmint
+ID_LIKE="ubuntu debian"
+PRETTY_NAME="Linux Mint 21.3"
+VERSION_ID="21.3"
+HOME_URL="https://www.linuxmint.com/"
+SUPPORT_URL="https://forums.linuxmint.com/"
+BUG_REPORT_URL="http://linuxmint-troubleshooting-guide.readthedocs.io/en/latest/"
+PRIVACY_POLICY_URL="https://www.linuxmint.com/"
+VERSION_CODENAME=virginia
+UBUNTU_CODENAME=jammy
+```
+
+This should build on any typical linux system, but maybe not. If not, shoot me an email
+
+Also, I wrote a `Makefile`
+
+The main program is built via
+
+- `make`
+- `make all`
+- `make main`
+
+tests can be built and ran via
+
+- `make t`
+- `make test`
+
+Valgrind can be ran on main via
+
+- `make v`
+- `make val`
+- `make valgrind`
+
+Doxygen documentation can be generated via
+
+- `make docs`

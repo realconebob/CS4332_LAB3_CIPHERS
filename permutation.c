@@ -27,6 +27,8 @@
 #ifndef ___CS4332_LAB3__PERMUTATION_C__17762959412321__
 #define ___CS4332_LAB3__PERMUTATION_C__17762959412321__ 1
 
+#define _GNU_SOURCE
+
 #include "shared.c"
 
 char* enpad(const char * const text, size_t textlen, size_t tolength) {
@@ -57,7 +59,7 @@ char* unpad(const char * const padded, size_t paddedlen) {
     return axstrncpy(padded, index); // Strange off by 1 error here. Probably because of the -- placement
 }
 
-char* columnarEncrypt(int x, int y, const char * const plaintext) {
+char* doColumnar(int x, int y, const char * const plaintext) {
     // Create a multidimensional array of char[x][y]
     // Read y characters one at a time and insert into char[0][0->y-1]
     // Repeat, incrementing char[x] by 1 each y characters, until array is full
@@ -66,19 +68,70 @@ char* columnarEncrypt(int x, int y, const char * const plaintext) {
     // Return resultant string
 
     ERRRET(ENOTSUP, NULL); // TODO: Implement
-}
-char* columnarDecrypt(int x, int y, const char * const ciphertext) {
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
+
+    // Probably shouldn't let a 1x1 cipher be accepted, but it could be useful for testing
+    if(x <= 0 || y <= 0 || !plaintext) ERRRET(EINVAL, NULL);
 }
 
-char* railfenceEncrypt(const char * const plaintext) {
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
+char* railfenceEncrypt(int rails, const char * const plaintext, size_t ptlen) {
+    // Railfence splits a sentence into 2 or more "rails", then appends them onto each other
+    // For example, the sentence: "THIS IS A SUFFICIENTLY LONG SENTENCE" becomes:
+        // THISISASUFFICIENTLYLONGSENTENCE
+            // T   I   I   A   U   F   C   E   T   Y   O   G   E   T   N   E
+            //   H   S   S   S   F   I   I   N   L   L   N   S   N   E   C
+        // TIIAUFCETYOGETNEHSSSFIINLLNSNEC
+
+    if(rails < 2 || !plaintext || ptlen < 2) ERRRET(EINVAL, NULL);
+    char *res = xcalloc(ptlen + 1, sizeof(*res));
+
+    char **railarrs;
+    railarrs = xcalloc(rails, sizeof(*railarrs));
+    for(int i = 0; i < rails; i++)
+        railarrs[i] = xcalloc(ptlen/rails + 1, sizeof(**railarrs)); // +1 to deal with int division truncation shenanigans
+
+    int *indicies = xcalloc(rails, sizeof(*indicies));
+
+    for(int i = 0; i < ptlen; i++) {
+        railarrs[i % rails][indicies[i % rails]++] = plaintext[i];
+    }
+
+    int resind = 0;
+    for(int i = 0; i < rails; i++) {
+        for(int j = 0; j < indicies[i]; j++) {
+            res[resind++] = railarrs[i][j];
+        }
+    }
+    res[ptlen] = '\0';
+
+    // Now I have to free that 2d array
+    for(int i = 0; i < rails; i++) {
+        free(railarrs[i]);
+    }
+    free(railarrs);
+    free(indicies);
+
+    return res;
 }
 char* railfenceDecrypt(const char * const ciphertext) {
     ERRRET(ENOTSUP, NULL); // TODO: Implement
 }
 
-char* doAtbash(const char * const plaintext) {
+char* atbashEncrypt(const char * const plaintext, size_t len) {
+    // Atbash swaps the first letter of an alphabet with its last, the second for the second last, and so on. Example:
+        // Plaintext Alphabet:      ABCDEFGHIJKLMNOPQRSTUVWXYZ
+        // Ciphertext Alphabet:     ZXYWVUTSRQPONMLKJIHJFEDCBA
+        // atbashEncrypt(THIS IS A STRING) -> JSRH RH Z HJIRMT
+
+    char *sanitized = omitNonCapAlpha(plaintext, len);
+    if(!sanitized) ERRRET(EINVAL, NULL);
+    for(int i = 0; i < strlen(sanitized); i++) {
+        sanitized[i] = (('Z' - 'A') - (sanitized[i] - 'A')) + 'A';
+    }
+    return sanitized;
+}
+
+char* atbashDecrypt(const char * const ciphertext) {
+
     ERRRET(ENOTSUP, NULL); // TODO: Implement
 }
 
