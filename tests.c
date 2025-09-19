@@ -55,8 +55,8 @@ void test_omitNonCapAlpha(void) {
     char *res2 = omitNonCapAlpha(TESTSTR2, strlen(TESTSTR2));
 
     if(!res1 || !res2) ERROR(1, EINVAL, "<test_omitNonCapAlpha> FAIL: one or more result strings null: %s%s", ,
-        (!res1) ? "res1 " : "",
-        (!res2) ? "res2" : ""
+        (!res1) ? "res1 "   : "",
+        (!res2) ? "res2"    : ""
     );
 
     if(strcmp(RESSTR1, res1) != 0) error(1, EINVAL, "<test_omitNonCapAlpha> FAIL: res1 string \"%s\" does not match expected string \"%s\"", res1, RESSTR1);
@@ -71,6 +71,13 @@ void test_omitNonCapAlpha(void) {
 void test_capitalizeString(void) {
     error(1, ENOTSUP, "<test_capitalizeString> FAIL: Test not implemented");
 }
+
+void test_sanitizeString(void) {
+    error(1, ENOTSUP, "<test_sanitizeString> FAIL: Test not implemented");
+}
+
+
+
 
 void test_enpad(void) {
     const char * const TESTINGSTR = "This is a test string";
@@ -116,19 +123,34 @@ void test_unpad(void) {
     return;
 }
 
-void test_railfenceEncrypt(void) {
+void test_railfence(void) {
     error(1, ENOTSUP, "<test_railfenceEncrypt> FAIL: Test not implemented");
     return;
 }
 
-void test_atbashEncrypt(void) {
-    error(1, ENOTSUP, "<test_atbashEncrypt> FAIL: Test not implemented");
+
+
+
+void test_runAtbash(void) {
+    const char * const TESTSTR = "THIS IS A STRING";
+    const char * const RESSTR = "JSRHRHZHJIRMT";
+    const char * const DECSTR = "THISISASTRING";
+
+    char *atbash = runAtbash(TESTSTR, strlen(TESTSTR));
+    if(!atbash) ERROR(1, errno, "<test_runAtbash> FAIL: Got null string from runAtbash()");
+    if(strcmp(RESSTR, atbash) != 0) error(1, EINVAL, "<test_runAtbash> FAIL: res string \"%s\" does not match expected result string \"%s\"", atbash, RESSTR);
+
+    char *decat = runAtbash(atbash, strlen(atbash));
+    if(!decat) ERROR(1, errno, "<test_runAtbash> FAIL: Got null string from runAtbash() (while decrypting)");
+    if(strcmp(DECSTR, decat) != 0) error(1, EINVAL, "<test_runAtbash> FAIL: res string \"%s\" does not match expected result string \"%s\"", decat, DECSTR);
+
+    free(atbash);
+    free(decat);
     return;
 }
 
-void test_atbashDecrypt(void) {
-    error(1, ENOTSUP, "<test_atbashDecrypt> FAIL: Test not implemented");
-    return;
+void test_vigenere(void) {
+    error(1, ENOTSUP, "<test_vigenere> FAIL: Test not implemented");
 }
 
 int main(void) {
@@ -139,13 +161,17 @@ int main(void) {
     // Input specific string functions
     test_omitNonCapAlpha();
     test_capitalizeString();
+    test_sanitizeString();
 
     // Crypto functions
+        // Permutation ciphers
     test_enpad();
     test_unpad();
-    test_railfenceEncrypt();
-    test_atbashEncrypt();
-    test_atbashDecrypt();
+    test_railfence();
+
+        // Substitution ciphers
+    test_runAtbash();
+    test_vigenere();
 
     return 0;
 }

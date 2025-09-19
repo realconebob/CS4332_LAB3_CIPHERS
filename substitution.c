@@ -31,34 +31,70 @@
 #include "shared.c"
 
 char* vigenereEncrypt(const char * const key, const char * const plaintext) {
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
+    /* This is the golang code I wrote a while ago: https://github.com/realconebob/ciphers/blob/master/polyalphabetic.go
+    for i := 0; i < len(plaintext); i++ {
+        res += string(((([]rune(plaintext)[i] - 'A') + ([]rune(keytext)[i%len(keytext)] - 'A') + 1) % ('Z' - 'A' + 1)) + 'A')
+    }
+    */
+
+    if(!key || !plaintext) ERRRET(EINVAL, NULL);
+    char *res = axstrncpy(plaintext, strlen(plaintext));
+
+    size_t ktlen = strlen(key);
+    for(int i = 0; i < strlen(res); i++) {
+        res[i] = (((plaintext[i] - 'A') + (key[i % ktlen] - 'A') + 1) % ('Z' - 'A' + 1)) + 'A';
+    }
+
+    return res;
 }
 char* vigenereDecrypt(const char * const key, const char * const ciphertext) {
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
+    /* Again, the code I originally wrote for golang:
+    var res string
+
+    for i, inter := 0, rune(0); i < len(ciphertext); i++ {
+        inter = ([]rune(ciphertext)[i] - 'A') - ([]rune(keytext)[i%len(keytext)] - 'A') - 1
+        if inter < 0 {inter += rune(ROMANWIDTH)}
+        res += string(inter + 'A')
+    }
+
+    return res, ni
+    */
+
+    if(!key || !ciphertext) ERRRET(EINVAL, NULL);
+    char *res = axstrncpy(ciphertext, strlen(ciphertext));
+
+    for(int i = 0, inter = 0; i < strlen(res); i++) {
+        inter = (ciphertext[i] - 'A') - (key[i % strlen(key)] - 'A') - 1;
+        if (inter < 0) inter += ('Z' - 'A' + 1);
+        res[i] = inter + 'A';
+    }
+
+    return res;
 }
 
 char* doXOR(const char * const key, const char * const text) {
     ERRRET(ENOTSUP, NULL); // TODO: Implement
+
+    char *res = axstrncpy(text, strlen(text));
+    for(int i = 0; i < strlen(res); i++) {
+        res[i] ^= key[i % strlen(key)];
+    }
+
+    return res;
 }
 
-char* atbashEncrypt(const char * const plaintext, size_t len) {
+char* runAtbash(const char * const text, size_t len) {
     // Atbash swaps the first letter of an alphabet with its last, the second for the second last, and so on. Example:
         // Plaintext Alphabet:      ABCDEFGHIJKLMNOPQRSTUVWXYZ
         // Ciphertext Alphabet:     ZXYWVUTSRQPONMLKJIHJFEDCBA
-        // atbashEncrypt(THIS IS A STRING) -> JSRH RH Z HJIRMT
+        // atbashEncrypt(THIS IS A STRING) -> JSRHRHZHJIRMT
 
-    char *sanitized = omitNonCapAlpha(plaintext, len);
-    if(!sanitized) ERRRET(EINVAL, NULL);
-    for(int i = 0; i < strlen(sanitized); i++) {
-        sanitized[i] = (('Z' - 'A') - (sanitized[i] - 'A')) + 'A';
+    char *working = omitNonCapAlpha(text, len);
+    if(!working) ERRRET(EINVAL, NULL);
+    for(int i = 0; i < strlen(working); i++) {
+        working[i] = (('Z' - 'A') - (working[i] - 'A')) + 'A';
     }
-    return sanitized;
+    return working;
 }
-
-char* atbashDecrypt(const char * const ciphertext) {
-
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
-}
-
 
 #endif

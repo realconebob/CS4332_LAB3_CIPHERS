@@ -88,18 +88,27 @@ char* omitNonCapAlpha(const char * const text, size_t len) {
     return axstrncpy(temp, used);
 }
 
-char* capitalizeString(const char * const text) {
+char* capitalizeString(const char * const text, size_t len) {
     if(!text) ERRRET(EINVAL, NULL);
 
-    char *res = axstrncpy(text, strlen(text));
+    char *res = axstrncpy(text, len);
     if(!res) ERRRET(EINVAL, NULL);
 
-    for(int i = 0; i < strlen(res); i++) {
+    for(int i = 0; i < len; i++) {
         if(res[i] >= 'a' && res[i] <= 'z')
             res[i] -= ('a' - 'A');
     }
 
     return res;
+}
+
+char* sanitizeString(const char * const text, size_t len) {
+    if(!text) ERRRET(EINVAL, NULL);
+    char *step1 = capitalizeString(text, len); // Free this after removing non-cap
+    char *step2 = omitNonCapAlpha(text, len);
+
+    free(step1);
+    return step2;
 }
 
 #endif
