@@ -37,11 +37,14 @@ char* vigenereEncrypt(const char * const key, const char * const plaintext) {
     }
     */
 
+    error(1, ENOTSUP, "<vigenereEncrypt> Error: Function not implemented");
+
     if(!key || !plaintext) ERRRET(EINVAL, NULL);
     char *res = axstrncpy(plaintext, strlen(plaintext));
+    if(!res) ERRRET(errno, NULL);
 
     size_t ktlen = strlen(key);
-    for(int i = 0; i < strlen(res); i++) {
+    for(size_t i = 0; i < strlen(res); i++) {
         res[i] = (((plaintext[i] - 'A') + (key[i % ktlen] - 'A') + 1) % ('Z' - 'A' + 1)) + 'A';
     }
 
@@ -60,10 +63,14 @@ char* vigenereDecrypt(const char * const key, const char * const ciphertext) {
     return res, ni
     */
 
+    error(1, ENOTSUP, "<vigenereDecrypt> Error: Function not implemented");
+
     if(!key || !ciphertext) ERRRET(EINVAL, NULL);
     char *res = axstrncpy(ciphertext, strlen(ciphertext));
+    if(!res) ERRRET(errno, NULL);
 
-    for(int i = 0, inter = 0; i < strlen(res); i++) {
+    int inter = 0;
+    for(size_t i = 0; i < strlen(res); i++) {
         inter = (ciphertext[i] - 'A') - (key[i % strlen(key)] - 'A') - 1;
         if (inter < 0) inter += ('Z' - 'A' + 1);
         res[i] = inter + 'A';
@@ -73,10 +80,8 @@ char* vigenereDecrypt(const char * const key, const char * const ciphertext) {
 }
 
 char* doXOR(const char * const key, const char * const text) {
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
-
     char *res = axstrncpy(text, strlen(text));
-    for(int i = 0; i < strlen(res); i++) {
+    for(size_t i = 0; i < strlen(res); i++) {
         res[i] ^= key[i % strlen(key)];
     }
 
@@ -89,9 +94,11 @@ char* runAtbash(const char * const text, size_t len) {
         // Ciphertext Alphabet:     ZXYWVUTSRQPONMLKJIHJFEDCBA
         // atbashEncrypt(THIS IS A STRING) -> JSRHRHZHJIRMT
 
-    char *working = omitNonCapAlpha(text, len);
+    ERROR(1, ENOTSUP, "<runAtbash> Error: Function not implemented (need to retool as b64 (or just do more testing))", );
+
+    char *working = NULL; // sanitizeString(text, len);
     if(!working) ERRRET(EINVAL, NULL);
-    for(int i = 0; i < strlen(working); i++) {
+    for(size_t i = 0; i < strlen(working); i++) {
         working[i] = (('Z' - 'A') - (working[i] - 'A')) + 'A';
     }
     return working;

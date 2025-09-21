@@ -44,38 +44,9 @@ void test_axstrcat(void) {
     error(1, ENOTSUP, "<test_axstrcat> FAIL: Test not implemented");
 }
 
-void test_omitNonCapAlpha(void) {
-    const char
-        * const TESTSTR1 = "STRING WITH NON-ALPHA CHARS IN IT",
-        * const TESTSTR2 = "a STRING WITH some nonCAPITALIZED LETTERS",
-        * const RESSTR1 = "STRINGWITHNONALPHACHARSINIT",
-        * const RESSTR2 = "STRINGWITHCAPITALIZEDLETTERS";
-
-    char *res1 = omitNonCapAlpha(TESTSTR1, strlen(TESTSTR1));
-    char *res2 = omitNonCapAlpha(TESTSTR2, strlen(TESTSTR2));
-
-    if(!res1 || !res2) ERROR(1, EINVAL, "<test_omitNonCapAlpha> FAIL: one or more result strings null: %s%s", ,
-        (!res1) ? "res1 "   : "",
-        (!res2) ? "res2"    : ""
-    );
-
-    if(strcmp(RESSTR1, res1) != 0) error(1, EINVAL, "<test_omitNonCapAlpha> FAIL: res1 string \"%s\" does not match expected string \"%s\"", res1, RESSTR1);
-    if(strcmp(RESSTR2, res2) != 0) error(1, EINVAL, "<test_omitNonCapAlpha> FAIL: res2 string \"%s\" does not match expected string \"%s\"", res2, RESSTR2);
-
-
-    free(res1);
-    free(res2);
-    return;
+void test_b64(void) {
+    error(1, ENOTSUP, "<test_b64> FAIL: Test not implemented");
 }
-
-void test_capitalizeString(void) {
-    error(1, ENOTSUP, "<test_capitalizeString> FAIL: Test not implemented");
-}
-
-void test_sanitizeString(void) {
-    error(1, ENOTSUP, "<test_sanitizeString> FAIL: Test not implemented");
-}
-
 
 
 
@@ -123,11 +94,13 @@ void test_unpad(void) {
     return;
 }
 
-void test_railfence(void) {
-    error(1, ENOTSUP, "<test_railfenceEncrypt> FAIL: Test not implemented");
-    return;
+void test_columnar(void) {
+    error(1, ENOTSUP, "<test_columnar> FAIL: Test not implemented");
 }
 
+void test_railfence(void) {
+    error(1, ENOTSUP, "<test_railfenceEncrypt> FAIL: Test not implemented");
+}
 
 
 
@@ -152,6 +125,12 @@ void test_runAtbash(void) {
 void test_vigenere(void) {
     error(1, ENOTSUP, "<test_vigenere> FAIL: Test not implemented");
 }
+
+void test_xor(void) {
+    error(1, ENOTSUP, "<test_xor> FAIL: Test not implemented");
+}
+
+
 
 int main(void) {
     // General / shared string functions

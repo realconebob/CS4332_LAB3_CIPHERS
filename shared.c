@@ -23,26 +23,26 @@
  *
  */
 
+#include <sodium/utils.h>
 #ifndef ___CS4332_LAB3__SHARED_C__25171525730373__
 #define ___CS4332_LAB3__SHARED_C__25171525730373__ 1
 
 #define _GNU_SOURCE
 // This was going to happen eventually
 
+#include <sys/types.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <unistd.h>
+#include <fcntl.h>
 #include <stdio.h>
 
 #include <errno.h>
 #include <error.h>
 
-
-void gError(int status, int errnum, const char * const format, ...);
-void* xcalloc(size_t nmemb, size_t size);
-char* axstrncpy(const char * const src, size_t len);
-char* axstrcat(const char * const str1, const char * const str2);
-char* omitNonCapAlpha(const char * const text, size_t len);
+#include <sodium.h>
 
 
 #define ERRRET(errval, retval) do { \
@@ -75,40 +75,33 @@ char* axstrcat(const char * const str1, const char * const str2) {
     return strcat(res, str2);
 }
 
-char* omitNonCapAlpha(const char * const text, size_t len) {
-    if(!text || len < 1) ERRRET(EINVAL, NULL);
-    char temp[len]; int used = 0;
+// Frustrating that I spent time writing useless functions because I didn't realize I couldn't arbitrarily clamp input to only include
+// alphanumeric characters, but at least I found it now instead of after turning it in
 
-    for(int i = 0; i < len; i++) {
-        if(text[i] < 'A' || text[i] > 'Z')
-            continue;
-        temp[used++] = text[i];
-    }
-
-    return axstrncpy(temp, used);
+unsigned char* readIntoBuf(const char * const filepath) {
+    ERROR(1, ENOTSUP, "<readIntoBuf> Error: Function not implemented", );
+    ERRRET(ENOTSUP, NULL);
 }
 
-char* capitalizeString(const char * const text, size_t len) {
-    if(!text) ERRRET(EINVAL, NULL);
+char* readInB64(const char * const filepath) {
+    if(!filepath) ERRRET(EINVAL, NULL);
+    const int VARIANT = sodium_base64_VARIANT_ORIGINAL;
 
-    char *res = axstrncpy(text, len);
-    if(!res) ERRRET(EINVAL, NULL);
+    int fd = open(filepath, O_RDONLY); // close when done
+    if(!fd) ERRRET(errno, NULL);
 
-    for(int i = 0; i < len; i++) {
-        if(res[i] >= 'a' && res[i] <= 'z')
-            res[i] -= ('a' - 'A');
-    }
+    struct stat sb;
+    if(fstat(fd, &sb)) {close(fd); ERRRET(errno, NULL);}
+    unsigned char *bin = readIntoBuf(filepath);
 
+    size_t minlen = sodium_base64_encoded_len(sb.st_size, VARIANT);
+    char *res = xcalloc(minlen, 1);
+
+    sodium_bin2base64(res, minlen, bin, sb.st_size, VARIANT);
+
+    free(bin);
+    close(fd);
     return res;
-}
-
-char* sanitizeString(const char * const text, size_t len) {
-    if(!text) ERRRET(EINVAL, NULL);
-    char *step1 = capitalizeString(text, len); // Free this after removing non-cap
-    char *step2 = omitNonCapAlpha(text, len);
-
-    free(step1);
-    return step2;
 }
 
 #endif

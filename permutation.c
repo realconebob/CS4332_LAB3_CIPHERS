@@ -41,7 +41,7 @@ char* enpad(const char * const text, size_t textlen, size_t tolength) {
     char *res = xcalloc(tolength + 1, sizeof(*res)); // +1 for null terminator
     strncpy(res, text, textlen);
     res[textlen] = 'X';
-    for(int i = textlen + 1; i < tolength; i++)
+    for(size_t i = textlen + 1; i < tolength; i++)
         res[i] = 'Y';
     res[tolength] = '\0';
     return res;
@@ -60,17 +60,32 @@ char* unpad(const char * const padded, size_t paddedlen) {
 }
 
 char* doColumnar(int x, int y, const char * const plaintext) {
-    // Create a multidimensional array of char[x][y]
-    // Read y characters one at a time and insert into char[0][0->y-1]
-    // Repeat, incrementing char[x] by 1 each y characters, until array is full
-    // Read characters char[0][0], char[1][0], ..., char[x-1][0] into new string
-    // Repeat, incrementing char[][y] by 1 each x characters, until array is exhausted
-    // Return resultant string
+    if(x <= 1 || y <= 1 || !plaintext || strlen(plaintext) != x * y) ERRRET(EINVAL, NULL);
+    char *res = xcalloc(1, strlen(plaintext));
+    size_t used = 0;
 
-    ERRRET(ENOTSUP, NULL); // TODO: Implement
+    // Init array
+    char **chararr = xcalloc(x, sizeof(*chararr));
+    for(int i = 0; i < x; i++)
+        chararr[i] = xcalloc(y, sizeof(**chararr));
 
-    // Probably shouldn't let a 1x1 cipher be accepted, but it could be useful for testing
-    if(x <= 0 || y <= 0 || !plaintext) ERRRET(EINVAL, NULL);
+    // Fill array
+    for(int a = 0, i = 0; a < x; a++) {
+        for(int b = 0; b < y; b++)
+            chararr[x][y] = plaintext[i++];
+    }
+
+    // Consume array
+    for(int b = 0; b < y; b++) {
+        for(int a = 0; a < x; a++)
+            res[used++] = chararr[a][b];
+    }
+
+    // Free array & return
+    for(int i = 0; i < x; i++)
+        free(chararr[i]);
+    free(chararr);
+    return res;
 }
 
 char* railfenceEncrypt(int rails, const char * const plaintext, size_t ptlen) {
@@ -81,7 +96,10 @@ char* railfenceEncrypt(int rails, const char * const plaintext, size_t ptlen) {
             //   H   S   S   S   F   I   I   N   L   L   N   S   N   E   C
         // TIIAUFCETYOGETNEHSSSFIINLLNSNEC
 
-    if(rails < 2 || !plaintext || ptlen < 2) ERRRET(EINVAL, NULL);
+    // Note: Because it's possible to only operate on a specified number of bytes instead of the entire string at once, I'm not
+    // going to sanitize the string, meaning it should be already sanitized before being ran through this
+
+    if(rails < 2 || !plaintext || ptlen < rails) ERRRET(EINVAL, NULL);
     char *res = xcalloc(ptlen + 1, sizeof(*res));
 
     char **railarrs;
@@ -91,7 +109,7 @@ char* railfenceEncrypt(int rails, const char * const plaintext, size_t ptlen) {
 
     int *indicies = xcalloc(rails, sizeof(*indicies));
 
-    for(int i = 0; i < ptlen; i++) {
+    for(size_t i = 0; i < ptlen; i++) {
         railarrs[i % rails][indicies[i % rails]++] = plaintext[i];
     }
 
